@@ -1,10 +1,17 @@
-<img src="screenshot.png" width="600">
-
 # Color Unmix (Photoshop UXP Plugin)
 
 Works best on images with flat or near-flat light backgrounds.
 
 Remove a flat background color, such as white or another light studio background, by converting it into real transparency using color unmixing.
+
+## New in 2.0
+
+- **Product + Shadow** pairs an original studio photo with a clean, aligned cutout that you supply. It keeps the product above the recovered shadow, preserves the cutout's mask, and stores the original layers in a hidden group. One Undo restores the previous layer arrangement.
+- **Live Preview** lets you compare the result on white, gray, black, or a custom background. Click a point in Fit to inspect it at 100%. Fit can show just the shadow when a cutout mask is too large to sample at source resolution.
+- **Shadow Color** sets how much of the recovered color bleed to retain, from neutral to original color. Select the generated group and use **Apply to selected group** to adjust it later, including after reopening the PSD.
+- The panel uses Photoshop's native Spectrum controls and scrolls in compact layouts. The single-layer **Run Color Unmix** and **Mask from transparency** actions are still available.
+
+<img src="demo/color-unmix-2-fit.jpg" alt="Color Unmix 2.0 panel at 242 px wide, showing the product and shadow in Fit on gray" width="242"> <img src="demo/color-unmix-2-detail.jpg" alt="Color Unmix 2.0 at 100%, showing the product edge and shadow on black" width="242">
 
 ## What this plugin does
 
@@ -164,9 +171,11 @@ So this workflow improves control, but it does not fully solve that limitation i
 
 ## Installation
 
-1. Download the `.ccx` file from Releases
-2. Double-click to install via Creative Cloud
-3. Open Photoshop → Plugins → Color Unmix
+1. Download the `color-unmix-v2.0.0.ccx` installer from [GitHub Releases](https://github.com/dunkel-Stern/photoshop-color-unmix/releases/latest).
+2. Open it with Creative Cloud Desktop.
+3. In Photoshop, choose **Plugins → Color Unmix Transparency → Color Unmix**.
+
+Version 2.0 was tested in Photoshop 2027 (28.0) on Windows. Product + Shadow requires an 8-bit RGB document with the original photo and cutout on separate, aligned pixel layers.
 
 ## Usage
 

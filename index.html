@@ -1,309 +1,216 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
   <title>Color Unmix</title>
   <style>
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #2c2c2c;
-      color: #ececec;
-      font-family: Arial, sans-serif;
-      font-size: 12px;
-      line-height: 1.2;
-    }
-
     * { box-sizing: border-box; }
-
-    #app {
-      height: 100vh;
-      overflow-y: auto;
-      padding: 4px;
-      background: #2c2c2c;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    html, body { height: 100%; margin: 0; }
+    body {
+      background-color: var(--uxp-host-background-color);
+      color: var(--uxp-host-text-color);
+      font-size: var(--uxp-host-font-size);
     }
-
-    .title {
-      font-size: 13px;
-      font-weight: 700;
-      margin: 0;
+    #app { height: 100%; overflow-y: auto; padding: 4px 12px 10px; }
+    .section { border-bottom: 1px solid var(--uxp-host-border-color); }
+    .header, .row, .footer { display: flex; flex-direction: row; align-items: center; }
+    .header { min-height: 32px; cursor: pointer; }
+    .header sp-action-button { flex: 0 0 auto; margin: 0; }
+    .meta, .note, .footer { color: var(--uxp-host-text-color-secondary); font-size: var(--uxp-host-font-size-smaller); }
+    .meta {
+      flex: 1 1 0; min-width: 0; margin-left: 6px; text-align: right;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
-    .intro {
-      font-size: 11px;
-      color: #d5d5d5;
-      margin: 0;
-    }
-
-    .section {
-      border: 1px solid #4b4b4b;
-      border-radius: 4px;
-      background: #333333;
-      overflow: hidden;
-    }
-
-    .sectionHeader {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 7px;
-      background: #333333;
-      color: #f0f0f0;
-      border: 0;
-      text-align: left;
-      cursor: pointer;
-      min-height: 28px;
-    }
-
-    .sectionHeader:hover { background: #373737; }
-
-    .sectionTitle {
-      font-weight: 700;
-      flex: 0 0 auto;
-    }
-
-    .sectionMeta {
-      flex: 1 1 auto;
-      text-align: right;
-      color: #cfcfcf;
-      font-size: 11px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .chev {
-      flex: 0 0 auto;
-      width: 10px;
-      text-align: center;
-      color: #bdbdbd;
-      font-size: 10px;
-      transition: transform 0.12s ease;
-    }
-
-    .sectionBody {
-      padding: 6px 7px 7px 7px;
-      border-top: 1px solid #454545;
-    }
-
-    .collapsed .sectionBody { display: none; }
-    .collapsed .chev { transform: rotate(-90deg); }
-
-    .field { margin-top: 5px; }
-    .field:first-child { margin-top: 0; }
-
-    label {
-      display: block;
-      margin: 0 0 2px 0;
-      font-size: 11px;
-      color: #ececec;
-    }
-
-    .miniField label {
-      font-size: 10px;
-      color: #d5d5d5;
-      margin-bottom: 2px;
-    }
-
-    input[type="text"],
-    input[type="number"],
-    input[type="range"],
-    button {
-      width: 100%;
-      border: 1px solid #5d5d5d;
-      border-radius: 3px;
-      background: #242424;
-      color: #f1f1f1;
-      font-size: 12px;
-    }
-
-    input[type="text"],
-    input[type="number"],
-    button {
-      min-height: 24px;
-      padding: 4px 6px;
-    }
-
-    input[type="range"] {
-      height: 20px;
-      padding: 0;
-      margin: 0;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 700;
-    }
-
-    button.secondary {
-      font-weight: 400;
-    }
-
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .grow { flex: 1 1 auto; }
-    .w64 { width: 64px; flex: 0 0 64px; }
-    .w70 { width: 70px; flex: 0 0 70px; }
-
+    .body { padding: 2px 0 9px; }
+    .collapsed .body { display: none; }
+    .row { min-width: 0; }
+    .row > * { min-width: 0; }
     .swatch {
-      width: 22px;
-      height: 22px;
-      flex: 0 0 22px;
-      border: 1px solid #666;
-      border-radius: 3px;
-      background: #fff;
+      flex: 0 0 23px; width: 23px; height: 23px; margin-right: 6px;
+      border: 1px solid var(--uxp-host-text-color-secondary); border-radius: 3px; background-color: white;
     }
+    #hexInput, #toleranceRange, #cuShadowColor, .channel { flex: 1 1 0; width: 0; }
+    #useFgBtn, #tolerancePct { margin-left: 6px; }
+    #tolerancePct { flex: 0 0 60px; width: 60px; }
+    .channels { margin-top: 2px; }
+    .channel + .channel { margin-left: 6px; }
+    .note, #status { margin: 5px 0 0; white-space: pre-wrap; }
+    #docInfo { margin: 0 0 5px; white-space: pre-wrap; }
+    .actions { padding-top: 10px; }
+    .actions sp-button { width: 100%; margin: 0 0 4px; }
+    #status { font-size: var(--uxp-host-font-size-smaller); }
+    .footer { justify-content: space-between; margin-top: 12px; }
 
-    .grid3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
-      margin-top: 4px;
-    }
+/* Append inside the existing <style> block in base/index.html. */
+#cuProductBody .cu-role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 6px;
+  min-width: 0;
+}
+#cuProductBody .cu-role-name {
+  display: block;
+  width: 100%;
+  margin: 2px 0 0;
+  color: var(--uxp-host-text-color-secondary);
+  font-size: var(--uxp-host-font-size-smaller);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#cuProductBody #cuProductMessage:empty { display: none; }
+#cuProductBody #cuProductCreate,
+#cuShadowBody #cuShadowApply { display: flex; width: 100%; }
+#cuShadowBody #cuShadowApply { margin-top: 5px; }
+#cuShadowBody .cu-shadow-endpoints {
+  display: flex;
+  justify-content: space-between;
+  color: var(--uxp-host-text-color-secondary);
+  font-size: var(--uxp-host-font-size-smaller);
+}
 
-    .muted {
-      margin-top: 4px;
-      color: #bdbdbd;
-      font-size: 10px;
-      line-height: 1.25;
-    }
-
-    .statusBox {
-      margin-top: 4px;
-      min-height: 12px;
-      font-size: 10px;
-      color: #d5d5d5;
-      white-space: pre-wrap;
-      line-height: 1.2;
-    }
-
-    .runSection .sectionBody {
-      border-top: 0;
-      padding-top: 7px;
-    }
-
-    .compactBtns {
-      display: flex;
-      gap: 4px;
-      margin-top: 5px;
-    }
-
-    .compactBtns button {
-      flex: 1 1 auto;
-    }
-
-    .footer {
-      margin-top: auto;
-      padding: 4px 2px 2px 2px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #c8c8c8;
-      font-size: 11px;
-      border-top: 1px solid #474747;
-    }
+  #cu-preview { border-bottom: 1px solid var(--uxp-host-border-color); }
+  #cu-preview-toggle { margin: 0; min-height: 32px; }
+  #cu-preview-body { display: none; padding: 2px 0 9px; }
+  #cu-preview .cu-preview-row { display: flex; flex-direction: row; flex-wrap: wrap; }
+  #cu-preview .cu-preview-row sp-action-button { margin: 0 3px 4px 0; border: 1px solid transparent; }
+  #cu-preview .cu-preview-row sp-action-button[aria-pressed="true"] {
+    border-color: var(--uxp-host-text-color-secondary);
+  }
+  #cu-preview-custom-row { display: none; margin-bottom: 4px; }
+  #cu-preview-hex { width: 100%; }
+  #cu-preview-frame { position: relative; display: none; overflow: hidden; cursor: crosshair; }
+  #cu-preview-frame:focus { outline: 1px solid var(--uxp-host-text-color); }
+  #cu-preview-marker {
+    position: absolute; z-index: 1; display: none;
+    box-sizing: border-box; width: 10px; height: 10px;
+    background-color: transparent; border: 1px solid white;
+    box-shadow: inset 0 0 0 1px black;
+  }
+  #cu-preview-point, #cu-preview-status {
+    color: var(--uxp-host-text-color-secondary);
+    font-size: var(--uxp-host-font-size-smaller);
+    margin: 4px 0 0;
+  }
   </style>
 </head>
 <body>
   <div id="app">
-    <div class="title">Color Unmix</div>
-    <div class="intro">Remove one flat color into real pixel transparency.</div>
-
-    <div class="section runSection" id="runSection">
-      <div class="sectionBody">
-        <div class="compactBtns">
-          <button id="runBtn" type="button">Run Color Unmix</button>
-          <button id="maskBtn" type="button" class="secondary">Mask from transparency</button>
-        </div>
-        <div id="status" class="statusBox">Idle.</div>
-      </div>
-    </div>
-
     <div class="section collapsed" id="docSection">
-      <button class="sectionHeader" type="button" data-toggle="docSection">
-        <span class="sectionTitle">Document</span>
-        <span class="sectionMeta" id="docMeta">Checking...</span>
-        <span class="chev">▾</span>
-      </button>
-      <div class="sectionBody">
-        <div id="docInfo" class="muted" style="margin-top:0;font-size:11px;color:#d9d9d9;"></div>
-        <div class="compactBtns">
-          <button id="refreshBtn" type="button" class="secondary">Refresh</button>
-        </div>
+      <div class="header" data-toggle="docSection">
+        <sp-action-button quiet aria-expanded="false" aria-controls="docBody"><span slot="icon" class="caret">▸</span>Document</sp-action-button>
+        <span class="meta" id="docMeta">Checking…</span>
+      </div>
+      <div class="body" id="docBody">
+        <div id="docInfo"></div>
+        <sp-action-button id="refreshBtn">Refresh</sp-action-button>
       </div>
     </div>
 
     <div class="section" id="targetSection">
-      <button class="sectionHeader" type="button" data-toggle="targetSection">
-        <span class="sectionTitle">Target color</span>
-        <span class="sectionMeta" id="targetMeta">RGB #FFFFFF</span>
-        <span class="chev">▾</span>
-      </button>
-      <div class="sectionBody">
-        <div class="field">
-          <label>RGB / Hex</label>
-          <div class="row">
-            <div id="miniSwatch" class="swatch" title="Current target color"></div>
-            <button id="useFgBtn" type="button" class="secondary w64">Use FG</button>
-          </div>
+      <div class="header" data-toggle="targetSection">
+        <sp-action-button quiet aria-expanded="true" aria-controls="targetBody"><span slot="icon" class="caret">▾</span>Target color</sp-action-button>
+        <span class="meta" id="targetMeta">RGB #FFFFFF</span>
+      </div>
+      <div class="body" id="targetBody">
+        <div class="row">
+          <div class="swatch" id="miniSwatch" title="Target color"></div>
+          <sp-textfield id="hexInput" aria-label="Hex color" placeholder="#RRGGBB" value="#FFFFFF"></sp-textfield>
+          <sp-action-button id="useFgBtn" title="Use Photoshop foreground color">Use FG</sp-action-button>
         </div>
-
-        <div class="field">
-          <label for="hexInput">Hex</label>
-          <input id="hexInput" type="text" value="#FFFFFF" />
-          <div class="grid3">
-            <div class="miniField">
-              <label for="rInput">R</label>
-              <input id="rInput" type="number" min="0" max="255" step="1" value="255" />
-            </div>
-            <div class="miniField">
-              <label for="gInput">G</label>
-              <input id="gInput" type="number" min="0" max="255" step="1" value="255" />
-            </div>
-            <div class="miniField">
-              <label for="bInput">B</label>
-              <input id="bInput" type="number" min="0" max="255" step="1" value="255" />
-            </div>
-          </div>
-          <div class="muted">Examples: #FFFFFF, #F4E8D2, #00A7FF</div>
+        <div class="row channels">
+          <sp-textfield class="channel" id="rInput" type="number" value="255" aria-label="Red"><sp-label slot="label">R</sp-label></sp-textfield>
+          <sp-textfield class="channel" id="gInput" type="number" value="255" aria-label="Green"><sp-label slot="label">G</sp-label></sp-textfield>
+          <sp-textfield class="channel" id="bInput" type="number" value="255" aria-label="Blue"><sp-label slot="label">B</sp-label></sp-textfield>
         </div>
       </div>
     </div>
 
     <div class="section collapsed" id="rangeSection">
-      <button class="sectionHeader" type="button" data-toggle="rangeSection">
-        <span class="sectionTitle">Range</span>
-        <span class="sectionMeta" id="rangeMeta">0%</span>
-        <span class="chev">▾</span>
-      </button>
-      <div class="sectionBody">
-        <div class="field">
-          <label for="toleranceRange">Tolerance %</label>
-          <div class="row">
-            <input id="toleranceRange" type="range" min="0" max="100" step="0.1" value="0" class="grow" />
-            <input id="tolerancePct" type="number" min="0" max="100" step="0.1" value="0" class="w70" />
-          </div>
-          <div class="muted">0 means exact target only. Higher values pull nearby casts toward the target before unmixing.</div>
+      <div class="header" data-toggle="rangeSection">
+        <sp-action-button quiet aria-expanded="false" aria-controls="rangeBody"><span slot="icon" class="caret">▸</span>Tolerance</sp-action-button>
+        <span class="meta" id="rangeMeta">0%</span>
+      </div>
+      <div class="body" id="rangeBody">
+        <div class="row">
+          <sp-slider id="toleranceRange" aria-label="Tolerance percent" min="0" max="100" step="0.1" value="0" show-value="false"></sp-slider>
+          <sp-textfield id="tolerancePct" type="number" aria-label="Tolerance percent" value="0"></sp-textfield>
         </div>
+        <div class="note">At 0%, only the exact target matches. Increase tolerance to include nearby colors.</div>
       </div>
     </div>
 
-    <div class="footer">
-      <span>made by T.Podroushnyack</span>
-      <span>v1.9.4</span>
-    </div>
+    <div class="section collapsed" id="cuProductSection">
+  <div class="header" data-toggle="cuProductSection">
+    <sp-action-button quiet aria-expanded="false" aria-controls="cuProductBody"><span slot="icon" class="caret">▸</span>Product + Shadow</sp-action-button>
   </div>
+  <div class="body" id="cuProductBody">
+    <div class="note">Assign a plain original photo and an aligned product cutout.</div>
+    <div class="cu-role">
+      <sp-action-button id="cuProductSetSource">Set original photo</sp-action-button>
+      <span class="cu-role-name" id="cuProductSourceName">Unassigned</span>
+    </div>
+    <div class="cu-role">
+      <sp-action-button id="cuProductSetCutout">Set product cutout</sp-action-button>
+      <span class="cu-role-name" id="cuProductCutoutName">Unassigned</span>
+    </div>
+    <div class="note" id="cuProductMessage" aria-live="polite"></div>
+    <sp-action-button id="cuProductClear" quiet disabled>Clear roles</sp-action-button>
+    <sp-button id="cuProductCreate" variant="cta" disabled>Create Product + Shadow</sp-button>
+  </div>
+</div>
 
+<div class="section collapsed" id="cuShadowSection">
+  <div class="header" data-toggle="cuShadowSection">
+    <sp-action-button quiet aria-expanded="false" aria-controls="cuShadowBody"><span slot="icon" class="caret">▸</span>Shadow Color</sp-action-button>
+    <span class="meta" id="cuShadowColorValue">100%</span>
+  </div>
+  <div class="body" id="cuShadowBody">
+    <div class="row">
+      <sp-slider id="cuShadowColor" aria-label="Shadow color retention percent" min="0" max="100" step="1" value="100" show-value="false"></sp-slider>
+    </div>
+    <div class="cu-shadow-endpoints"><span>Neutral</span><span>Original color</span></div>
+    <sp-button id="cuShadowApply" variant="secondary" disabled>Apply to selected group</sp-button>
+    <div class="note" id="cuShadowOutputHint" aria-live="polite"></div>
+    <div class="note">For a pale cast on dark backgrounds, reduce the shadow layer’s opacity.</div>
+  </div>
+</div>
+    <div id="cu-preview">
+  <sp-action-button quiet id="cu-preview-toggle" aria-expanded="false" aria-controls="cu-preview-body">
+    <span slot="icon" id="cu-preview-caret" aria-hidden="true">▸</span>Live preview
+  </sp-action-button>
+  <div id="cu-preview-body">
+    <div class="cu-preview-row" role="group" aria-label="Preview scale">
+      <sp-action-button id="cu-preview-fit" aria-pressed="true">Fit</sp-action-button>
+      <sp-action-button id="cu-preview-detail" aria-pressed="false">100%</sp-action-button>
+    </div>
+    <div class="cu-preview-row" role="group" aria-label="Preview background">
+      <sp-action-button id="cu-preview-bg-white" aria-pressed="false">White</sp-action-button>
+      <sp-action-button id="cu-preview-bg-gray" aria-pressed="true" aria-label="Gray #808080">Gray</sp-action-button>
+      <sp-action-button id="cu-preview-bg-black" aria-pressed="false">Black</sp-action-button>
+      <sp-action-button id="cu-preview-bg-custom" aria-pressed="false">Custom</sp-action-button>
+    </div>
+    <div id="cu-preview-custom-row">
+      <sp-textfield id="cu-preview-hex" value="#D8E9FC" placeholder="#RRGGBB"
+        aria-label="Custom preview background hex"></sp-textfield>
+    </div>
+    <div id="cu-preview-frame" tabindex="0" role="group" aria-label="Preview image"
+      aria-describedby="cu-preview-status cu-preview-point">
+      <div id="cu-preview-marker" aria-hidden="true"></div>
+    </div>
+    <p id="cu-preview-point" aria-live="polite"></p>
+    <p id="cu-preview-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+    <div class="actions">
+      <sp-button id="runBtn" variant="cta" disabled>Run Color Unmix</sp-button>
+      <sp-button id="maskBtn" variant="secondary">Mask from transparency</sp-button>
+      <div id="status" role="status" aria-live="polite">Idle.</div>
+    </div>
+    <div class="footer"><span>T.Podroushnyack</span><span>v2.0.0</span></div>
+  </div>
   <script src="main.js"></script>
 </body>
 </html>
