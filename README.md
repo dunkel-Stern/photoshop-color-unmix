@@ -11,7 +11,7 @@ Remove a flat background color, such as white or another light studio background
 - **Shadow Color** sets how much of the recovered color bleed to retain, from neutral to original color. Select the generated group and use **Apply to selected group** to adjust it later, including after reopening the PSD.
 - The panel uses Photoshop's native Spectrum controls and scrolls in compact layouts. The single-layer **Run Color Unmix** and **Mask from transparency** actions are still available.
 
-<img src="demo/color-unmix-2-fit.jpg" alt="Color Unmix 2.0 panel at 242 px wide, showing the product and shadow in Fit on gray" width="242"> <img src="demo/color-unmix-2-detail.jpg" alt="Color Unmix 2.0 at 100%, showing the product edge and shadow on black" width="242">
+See the peach demo below for [Live Preview](#8-live-preview-on-white-gray-and-black) and the [Shadow Color comparison](#9-shadow-color-on-the-same-gray-background).
 
 ## What this plugin does
 
@@ -151,6 +151,22 @@ This example shows that even with the composited workflow, darker backgrounds ca
 if the extracted shadow contains light-tinted contribution from the original background, it can still look unnaturally bright.
 
 So this workflow improves control, but it does not fully solve that limitation in every case.
+
+### 8. Live Preview on white, gray, and black
+
+The same peach photo and clean product cutout from the examples above, combined with **Product + Shadow**. In the panel, switch backgrounds in Fit and click the edge where the peach meets its shadow to inspect it at 100%.
+
+<img src="demo/live-preview-panel.png" alt="Photoshop Live Preview panels showing the peaches in Fit on gray and black, and a 100% detail of the peach edge on black" width="900">
+
+The full-size Photoshop exports below show the same Product + Shadow group on each background, with Shadow Color set to 100%.
+
+<img src="demo/live-preview-backgrounds.jpg" alt="Three Photoshop exports of the same peach composite on white, 50% gray, and black" width="900">
+
+### 9. Shadow Color on the same gray background
+
+The cutout and gray background are identical in all three exports. At **0%** the recovered shadow is neutral, at **50%** it keeps part of the warm reflection, and at **100%** it keeps the original recovered color. The close-ups show the same area just below the fruit.
+
+<img src="demo/shadow-color-comparison.jpg" alt="The same peach composite on gray at 0%, 50%, and 100% Shadow Color, with close-ups of the warm tint below the fruit" width="900">
 
 ## Best use cases
 
