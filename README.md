@@ -11,6 +11,8 @@ Remove a flat background color, such as white or another light studio background
 - **Shadow Color** sets how much of the recovered color bleed to retain, from neutral to original color. Select the generated group and use **Apply to selected group** to adjust it later, including after reopening the PSD.
 - The panel uses Photoshop's native Spectrum controls and scrolls in compact layouts. The single-layer **Run Color Unmix** and **Mask from transparency** actions are still available.
 
+<img src="demo/color-unmix-2-fit.jpg" alt="Full Photoshop Color Unmix panel with the peach demo in Fit on 50% gray and Product + Shadow controls expanded" width="242"> <img src="demo/color-unmix-2-detail.jpg" alt="Full Photoshop Color Unmix panel showing the peach edge at 100% on black with the Shadow Color controls expanded" width="242">
+
 See the peach demo below for [Live Preview](#8-live-preview-on-white-gray-and-black) and the [Shadow Color comparison](#9-shadow-color-on-the-same-gray-background).
 
 ## What this plugin does
